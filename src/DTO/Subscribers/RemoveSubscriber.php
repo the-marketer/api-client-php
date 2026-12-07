@@ -7,13 +7,17 @@ namespace TheMarketer\ApiClient\DTO\Subscribers;
 use Symfony\Component\Validator\Constraints as Assert;
 use TheMarketer\ApiClient\Common\AbstractPayload;
 
+#[Assert\Expression(
+    "(this.email !== null and this.email !== '') or (this.phone !== null and this.phone !== '')",
+    message: 'Either email or phone is required.'
+)]
 class RemoveSubscriber extends AbstractPayload
 {
     public function __construct(
-        #[Assert\NotBlank]
         #[Assert\Email]
-        public string $email,
+        public ?string $email = null,
         public ?string $channels = null,
+        public ?string $phone = null,
         #[Assert\Length(max: 64)]
         public ?string $source = null,
     ) {
@@ -22,6 +26,11 @@ class RemoveSubscriber extends AbstractPayload
     /** `source` (e.g. `connector`) is sent when there is one. */
     public function toApiPayload(): array
     {
-        return self::filterNonEmpty(['email' => $this->email, 'channels' => $this->channels, 'source' => $this->source]);
+        return self::filterNonEmpty([
+            'email' => $this->email,
+            'phone' => $this->phone,
+            'channels' => $this->channels,
+            'source' => $this->source,
+        ]);
     }
 }

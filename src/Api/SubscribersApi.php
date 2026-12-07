@@ -274,6 +274,8 @@ class SubscribersApi extends AbstractApi
     }
 
     /**
+     * `email` and/or `phone`; the contact is looked up by email, then by phone.
+     *
      * @param string|null $channels comma-separated channels to unsubscribe from (`email`, `sms`, `push`, `loyalty`); all when null
      * @param string|null $source   `connector`: the unsubscribe is not echoed back to the connector's own webhooks
      *
@@ -287,11 +289,12 @@ class SubscribersApi extends AbstractApi
      * @throws GuzzleException
      * @throws JsonException
      */
-    public function removeSubscriber(string $email, ?string $channels = null, ?string $source = null): array
+    public function removeSubscriber(?string $email = null, ?string $channels = null, ?string $phone = null, ?string $source = null): array
     {
         $dto = RemoveSubscriber::validateAndCreate([
             'email' => $email,
             'channels' => $channels,
+            'phone' => $phone,
             'source' => $source,
         ]);
 
