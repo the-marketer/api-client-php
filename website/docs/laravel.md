@@ -114,7 +114,7 @@ Mail::mailer('themarketer')->raw('Hello from Laravel', function ($message) {
 - Sends one recipient with `sendEmail(...)`.
 - Sends multiple recipients with `sendEmailsBulk(['emails' => ...])`.
 - Uses HTML body when available, otherwise text body.
-- Maps attachments to TheMarketer format (`name` + base64 `content`).
+- Maps attachments to TheMarketer format (file name => base64 content).
 
 ### Sender and reply-to fallback
 

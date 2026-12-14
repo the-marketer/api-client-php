@@ -80,4 +80,28 @@ final class LaravelMailTransportTest extends TestCase
         $transport = new TheMarketerTransport($client);
         $this->assertSame('themarketer', (string) $transport);
     }
+
+    public function testSendsAttachmentsAsFilenameToBase64Content(): void
+    {
+        $api = $this->createMock(TransactionalsApi::class);
+        $api
+            ->expects($this->once())
+            ->method('sendEmail')
+            ->with($this->callback(static function (array $payload): bool {
+                // The API reads attachments as filename => base64 content.
+                return $payload['attachments'] === ['leave.pdf' => base64_encode('%PDF-1.4')];
+            }));
+
+        $client = $this->createStub(Client::class);
+        $client->method('transactionals')->willReturn($api);
+
+        $email = (new Email())
+            ->to('user@example.com')
+            ->from('from@example.com')
+            ->subject('Approved')
+            ->html('<p>Hello</p>')
+            ->attach('%PDF-1.4', 'leave.pdf', 'application/pdf');
+
+        (new TheMarketerTransport($client))->send($email);
+    }
 }

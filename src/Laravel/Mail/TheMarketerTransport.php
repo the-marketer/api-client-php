@@ -154,17 +154,11 @@ class TheMarketerTransport extends AbstractTransport
         foreach ($email->getAttachments() as $attachment) {
             $name = method_exists($attachment, 'getFilename') ? (string) ($attachment->getFilename() ?? 'attachment.bin') : 'attachment.bin';
 
-            $body = '';
-            if (method_exists($attachment, 'bodyToString')) {
-                $body = (string) $attachment->bodyToString();
-            } elseif (method_exists($attachment, 'getBody')) {
-                $body = (string) $attachment->getBody();
-            }
+            // getBody() is the file as it is; bodyToString() is already transfer-encoded.
+            $body = method_exists($attachment, 'getBody') ? (string) $attachment->getBody() : '';
 
-            $attachments[] = [
-                'name' => $name,
-                'content' => base64_encode($body),
-            ];
+            // The API reads attachments as filename => base64 content.
+            $attachments[$name] = base64_encode($body);
         }
 
         return $attachments;
