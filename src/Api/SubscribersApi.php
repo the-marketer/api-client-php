@@ -261,11 +261,18 @@ class SubscribersApi extends AbstractApi
      * @throws GuzzleException
      * @throws JsonException
      */
-    public function anonymizeEmail(string $email): array
+    public function anonymizeEmail(string $email, ?string $requestId = null): array
     {
         $dto = EmailValidator::validateAndCreate(['email' => $email]);
+        $payload = $dto->toApiPayload();
 
-        return $this->context->rest->post('/anonymize-email', $dto->toApiPayload());
+        // The caller's id of this deletion request, the same on every retry: the platform then works on the
+        // contact it matched first, never on a new contact that took the freed address.
+        if ($requestId !== null && $requestId !== '') {
+            $payload['request_id'] = $requestId;
+        }
+
+        return $this->context->rest->post('/anonymize-email', $payload);
     }
 
     /**
